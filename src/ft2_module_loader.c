@@ -680,6 +680,11 @@ void loadDroppedFile(char *fullPathUTF8)
 	const int32_t fullPathLen = (const int32_t)strlen(fullPathUTF8);
 	if (fullPathLen == 0)
 		return;
+	if (fullPathLen > PATH_MAX)
+	{
+		okBox(0, "System message", "The file path is too long!", NULL);
+		return;
+	}
 
 	UNICHAR *fullPathU = (UNICHAR *)malloc((fullPathLen + 1) * sizeof (UNICHAR));
 	if (fullPathU == NULL)
@@ -747,9 +752,18 @@ void loadDroppedFile(char *fullPathUTF8)
 #ifdef __EMSCRIPTEN__
 EMSCRIPTEN_KEEPALIVE int32_t webLoadDroppedFile(const char *fullPathUTF8)
 {
+	const bool previousLoadPending = musicIsLoading || moduleLoaded || moduleFailedToLoad;
 	editor.autoPlayOnDrop = false;
 	loadDroppedFile((char *)fullPathUTF8);
-	return moduleLoaded ? 1 : 0;
+	return !previousLoadPending && moduleLoaded ? 1 : 0;
+}
+
+EMSCRIPTEN_KEEPALIVE int32_t webLoadLibraryModule(const char *fullPathUTF8)
+{
+	if (fullPathUTF8 == NULL || !fileIsModule((UNICHAR *)fullPathUTF8))
+		return 0;
+
+	return webLoadDroppedFile(fullPathUTF8);
 }
 #endif
 

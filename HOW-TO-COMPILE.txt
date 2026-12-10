@@ -74,6 +74,10 @@ Compiled Windows/macOS binaries are always available at 16-bits.org/ft2.php
     root. Disk Op. cannot browse folders on your computer. Modules saved in the
     virtual file system are downloaded by the browser. Virtual files are
     temporary and are lost when the page is reloaded.
+    Library modules can be shared with a #m= URL fragment, containing the
+    URL-encoded path relative to mods/ (for example #m=folder%2Fsong.xm).
+    Selecting a library module updates this fragment; loading a local module
+    removes the m parameter. No server rewrite configuration is required.
     S3M is supported only partially; its warning is shown as a temporary
     status message, and web-only dialogs continue with their default option.
 

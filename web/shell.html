@@ -41,6 +41,7 @@
 		#file-input {
 			display: none;
 		}
+
 	</style>
 </head>
 <body>
@@ -70,7 +71,7 @@
 			webLibraryRoot: null,
 			webLibraryPath: [],
 			webModuleExtensions: null,
-			webModuleLoading: false,
+			webModuleRequestId: 0,
 			onRuntimeInitialized: function () {
 				const extensions = [];
 				for (let i = 0; ; i++) {
@@ -85,6 +86,7 @@
 				if (navigator.platform.toLowerCase().includes("mac"))
 					this.notify("Drop a file or press Cmd+O to open it. Cmd+D opens Disk Op.");
 				this.canvas.focus();
+				setTimeout(() => this.loadModuleFromHash(), 0);
 			},
 			loadWebLibrary: async function () {
 				const requestId = ++this.webLibraryRequestId;
@@ -190,43 +192,64 @@
 				}
 			},
 			loadWebModule: async function (name) {
-				if (this.webModuleLoading)
+				await this.loadWebModulePath([...this.webLibraryPath, name].join("/"), true);
+			},
+			loadModuleFromHash: function () {
+				const params = new URLSearchParams(location.hash.slice(1));
+				if (!params.has("m")) {
+					this.webModuleRequestId++;
 					return;
-
-				this.webModuleLoading = true;
+				}
+				if (params.getAll("m").length !== 1) {
+					this.webModuleRequestId++;
+					this.notify("Invalid module link.");
+					return;
+				}
+				this.loadWebModulePath(params.get("m"), false);
+			},
+			loadWebModulePath: async function (name, updateHash) {
+				const requestId = ++this.webModuleRequestId;
 				let path;
 				let fileWritten = false;
 				try {
-					const pathParts = [...this.webLibraryPath, name];
-					this.notify("Loading " + name + "...");
+					const pathParts = name.split("/");
 					if (pathParts.some(part => !part || part === "." || part === ".." || /[\/\\\u0000-\u001f\u007f]/.test(part)))
 						throw new Error("Invalid module path");
+					const filename = pathParts[pathParts.length - 1];
+					const extensionOffset = filename.lastIndexOf(".");
+					const extension = filename.slice(extensionOffset + 1);
+					if (extensionOffset <= 0 || !/^[a-z0-9]+$/i.test(extension) ||
+						!this.webModuleExtensions.has(extension.toLowerCase()))
+						throw new Error("Unsupported module extension");
 
+					this.notify("Loading " + filename + "...");
 					const encodedPath = pathParts.map(encodeURIComponent).join("/");
-					const response = await fetch(new URL("mods/" + encodedPath, document.baseURI));
+					const response = await fetch(new URL("mods/" + encodedPath, document.baseURI), { redirect: "error" });
 					if (!response.ok)
 						throw new Error("Module request failed: " + response.status);
 
 					const contents = new Uint8Array(await response.arrayBuffer());
+					if (requestId !== this.webModuleRequestId)
+						return;
+
 					this.FS.mkdirTree("/web-library/" + pathParts.slice(0, -1).join("/"));
 					path = "/web-library/" + pathParts.join("/");
 					this.FS.writeFile(path, contents);
 					fileWritten = true;
-					const moduleLoaded = this.ccall("webLoadDroppedFile", "number", ["string"], [path]);
-					if (moduleLoaded)
-						updateDocumentTitle(pathParts[pathParts.length - 1]);
-					else
-						this.notify("Could not load " + name);
+					const moduleLoaded = this.ccall("webLoadLibraryModule", "number", ["string"], [path]);
+					if (!moduleLoaded)
+						throw new Error("The file is not a supported module or could not be loaded");
+					updateDocumentTitle(filename);
+					if (updateHash)
+						setModuleHash(name);
 				} catch (error) {
+					if (requestId !== this.webModuleRequestId)
+						return;
 					console.error("Could not open a module from the web library:", error);
-					this.notify("Could not open " + name);
+					this.notify("Could not open " + name + ": " + (error.message || error));
 				} finally {
-					try {
-						if (fileWritten)
-							this.FS.unlink(path);
-					} finally {
-						this.webModuleLoading = false;
-					}
+					if (fileWritten)
+						this.FS.unlink(path);
 				}
 			},
 			printErr: function (text) {
@@ -239,20 +262,41 @@
 			document.title = titlePrefix + " - \"" + fileName + "\"";
 		}
 
+		function setModuleHash(name) {
+			const params = new URLSearchParams(location.hash.slice(1));
+			if (name === null)
+				params.delete("m");
+			else
+				params.set("m", name);
+			const url = new URL(location.href);
+			url.hash = params.toString();
+			history.replaceState(history.state, "", url);
+		}
+
 		async function loadBrowserFile(file) {
 			if (!file) return;
+			const requestId = ++Module.webModuleRequestId;
 			try {
 				const path = "/" + file.name;
 				const contents = new Uint8Array(await file.arrayBuffer());
+				if (requestId !== Module.webModuleRequestId)
+					return;
 				Module.FS.writeFile(path, contents);
 				const moduleLoaded = Module.ccall("webLoadDroppedFile", "number", ["string"], [path]);
-				if (moduleLoaded)
+				if (moduleLoaded) {
 					updateDocumentTitle(file.name);
+					setModuleHash(null);
+				}
 			} catch (error) {
 				console.error("Could not open the selected file:", error);
 				Module.notify("Could not open " + file.name);
 			}
 		}
+
+		window.addEventListener("hashchange", function () {
+			if (Module.webModuleExtensions !== null)
+				Module.loadModuleFromHash();
+		});
 
 		fileInput.addEventListener("change", function () {
 			loadBrowserFile(fileInput.files[0]);

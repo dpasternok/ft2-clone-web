@@ -45,6 +45,8 @@ Put modules anywhere under the local `mods/` directory and run `./make-web.sh` t
 
 Only directories containing supported modules are shown; empty directories are omitted, and the local build skips symbolic links. Use `../` or Backspace to go up, and `/` to return to the library root. The accepted module extensions are defined in [`src/ft2_module_extensions.inc`](src/ft2_module_extensions.inc); extensions are case-insensitive, but a matching extension does not guarantee a valid module. An index containing names with backslashes or ASCII control characters is rejected by the browser.
 
+Opening a library module updates the address to a shareable `#m=...` link. The value is the URL-encoded path relative to `mods/`, for example `#m=folder%2Fsong.xm`; opening that link loads the module. Only server library files can be linked. Loading a local module removes the `m` parameter; other fragment parameters are preserved. No server rewrite rules are needed.
+
 To download the library recursively from [mod.crh.ovh/mods/](https://mod.crh.ovh/mods/) instead, run `MODS_SOURCE=remote ./make-web.sh`. The server must allow directory listings for the subdirectories. This mode needs an internet connection and stops on a failed download. Rebuild to pick up source changes; the GitHub Pages workflow uses remote mode.
 
 Press Ctrl+O or Ctrl+D (Cmd+O or Cmd+D on macOS) to choose a local file; the in-app **Disk Op.** button opens the `mods/` library.
