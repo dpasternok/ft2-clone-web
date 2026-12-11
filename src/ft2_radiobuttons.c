@@ -65,10 +65,11 @@ radioButton_t radioButtons[NUM_RADIOBUTTONS] =
 	// ------ CONFIG SCREEN LEFT RADIOBUTTONS ------
 	//x, y,  w,  group,                  funcOnUp
 	{ 5, 18, 48, RB_GROUP_CONFIG_SELECT, rbConfigAudio },
-	{ 5, 34, 57, RB_GROUP_CONFIG_SELECT, rbConfigLayout },
-	{ 5, 50, 97, RB_GROUP_CONFIG_SELECT, rbConfigMiscellaneous },
+	{ 5, 32, 57, RB_GROUP_CONFIG_SELECT, rbConfigLayout },
+	{ 5, 46, 97, RB_GROUP_CONFIG_SELECT, rbConfigMiscellaneous },
+	{ 5, 60, 69, RB_GROUP_CONFIG_SELECT, rbConfigPlayback },
 #ifdef HAS_MIDI
-	{ 5, 66, 72, RB_GROUP_CONFIG_SELECT, rbConfigMidiInput },
+	{ 5, 74, 72, RB_GROUP_CONFIG_SELECT, rbConfigMidiInput },
 #endif
 
 	// ------ CONFIG AUDIO ------

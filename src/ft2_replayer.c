@@ -1801,16 +1801,15 @@ void updateVolPanAutoVib(channel_t *ch)
 }
 
 // for arpeggio and portamento (semitone-slide mode)
-static uint16_t period2NotePeriod(uint16_t period, uint8_t outputNoteOffset, channel_t *ch)
+static uint16_t period2NotePeriod(uint16_t period, uint8_t outputNoteOffset, channel_t *ch, bool extended)
 {
 	int32_t tmpPeriod;
 
 	const int32_t fineTune = ((int8_t)ch->finetune >> 3) + 16;
 
-	/* FT2 bug, should've been 10*12*16. Notes above B-7 (95) will have issues.
-	** You can only achieve such high notes by having a high relative note setting.
-	*/
-	int32_t hiPeriod = 8*12*16;
+	// FT2 limits this search to eight octaves, even with a high relative note.
+	const int32_t noteLimit = extended ? 10*12*16 : 8*12*16;
+	int32_t hiPeriod = noteLimit;
 
 	int32_t loPeriod = 0;
 
@@ -1829,8 +1828,15 @@ static uint16_t period2NotePeriod(uint16_t period, uint8_t outputNoteOffset, cha
 	}
 
 	tmpPeriod = loPeriod + fineTune + (outputNoteOffset << 4);
-	if (tmpPeriod >= (8*12*16+15)-1) // FT2 bug, should've been 10*12*16+16 (also notice the +2 difference)
-		tmpPeriod = (8*12*16+16)-1;
+	if (extended)
+	{
+		if (tmpPeriod >= 10*12*16+16)
+			tmpPeriod = 10*12*16+15;
+	}
+	else if (tmpPeriod >= (8*12*16+15)-1) // preserve FT2's original limit
+	{
+		tmpPeriod = 8*12*16+15;
+	}
 
 	return note2PeriodLUT[tmpPeriod];
 }
@@ -1884,7 +1890,7 @@ static void arpeggio(channel_t *ch, uint8_t param)
 		else
 			noteOffset = param & 0x0F; // tick 2
 
-		ch->outPeriod = period2NotePeriod(ch->realPeriod, noteOffset, ch);
+		ch->outPeriod = period2NotePeriod(ch->realPeriod, noteOffset, ch, !!(config.specialFlags2 & EXTENDED_ARPEGGIO));
 	}
 
 	ch->status |= CF_UPDATE_PERIOD;
@@ -1945,7 +1951,7 @@ static void portamento(channel_t *ch, uint8_t param)
 	}
 
 	if (ch->semitonePortaMode)
-		ch->outPeriod = period2NotePeriod(ch->realPeriod, 0, ch);
+		ch->outPeriod = period2NotePeriod(ch->realPeriod, 0, ch, false);
 	else
 		ch->outPeriod = ch->realPeriod;
 

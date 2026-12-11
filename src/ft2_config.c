@@ -82,6 +82,7 @@ static void loadConfigFromBuffer(bool defaults)
 #ifdef __EMSCRIPTEN__
 		config.cfg_StdPalNum = PAL_WHY_COLORS;
 		config.interpolation = INTERPOLATION_LINEAR;
+		config.specialFlags2 |= EXTENDED_ARPEGGIO;
 #endif
 	}
 
@@ -831,6 +832,7 @@ static void setConfigRadioButtonStates(void)
 		case CONFIG_SCREEN_AUDIO:         tmpID = RB_CONFIG_AUDIO;         break;
 		case CONFIG_SCREEN_LAYOUT:        tmpID = RB_CONFIG_LAYOUT;        break;
 		case CONFIG_SCREEN_MISCELLANEOUS: tmpID = RB_CONFIG_MISCELLANEOUS; break;
+		case CONFIG_SCREEN_PLAYBACK:      tmpID = RB_CONFIG_PLAYBACK;      break;
 #ifdef HAS_MIDI
 		case CONFIG_SCREEN_MIDI_INPUT:    tmpID = RB_CONFIG_MIDI_INPUT;    break;
 #endif
@@ -1154,10 +1156,11 @@ void showConfigScreen(void)
 
 	textOutShadow(4,   4, PAL_FORGRND, PAL_DSKTOP2, "Configuration:");
 	textOutShadow(21, 19, PAL_FORGRND, PAL_DSKTOP2, "Audio");
-	textOutShadow(21, 35, PAL_FORGRND, PAL_DSKTOP2, "Layout");
-	textOutShadow(21, 51, PAL_FORGRND, PAL_DSKTOP2, "Miscellaneous");
+	textOutShadow(21, 33, PAL_FORGRND, PAL_DSKTOP2, "Layout");
+	textOutShadow(21, 47, PAL_FORGRND, PAL_DSKTOP2, "Miscellaneous");
+	textOutShadow(21, 61, PAL_FORGRND, PAL_DSKTOP2, "Playback");
 #ifdef HAS_MIDI
-	textOutShadow(21, 67, PAL_FORGRND, PAL_DSKTOP2, "MIDI input");
+	textOutShadow(21, 75, PAL_FORGRND, PAL_DSKTOP2, "MIDI input");
 #endif
 	textOutShadow(20, 93, PAL_FORGRND, PAL_DSKTOP2, "Auto save");
 
@@ -1246,6 +1249,17 @@ void showConfigScreen(void)
 			showScrollBar(SB_AUDIO_OUTPUT_SCROLL);
 			showScrollBar(SB_AMP_SCROLL);
 			showScrollBar(SB_MASTERVOL_SCROLL);
+		}
+		break;
+
+		case CONFIG_SCREEN_PLAYBACK:
+		{
+			fillRect(110, 0, 522, 173, PAL_DESKTOP);
+			drawFramework(110, 0, 166, 173, FRAMEWORK_TYPE1);
+			textOutShadow(114, 4, PAL_FORGRND, PAL_DSKTOP2, "Compatibility:");
+			textOutShadow(130, 18, PAL_FORGRND, PAL_DSKTOP2, "Extended arpeggio");
+			checkBoxes[CB_CONF_EXTENDED_ARPEGGIO].checked = !!(config.specialFlags2 & EXTENDED_ARPEGGIO);
+			showCheckBox(CB_CONF_EXTENDED_ARPEGGIO);
 		}
 		break;
 
@@ -1469,6 +1483,7 @@ void hideConfigScreen(void)
 	hideRadioButtonGroup(RB_GROUP_CONFIG_FREQ_SLIDES);
 	hideCheckBox(CB_CONF_MORE_PRECISE_BPM);
 	hideCheckBox(CB_CONF_VOL_RAMP);
+	hideCheckBox(CB_CONF_EXTENDED_ARPEGGIO);
 	hidePushButton(PB_CONFIG_AUDIO_RESCAN);
 	hidePushButton(PB_CONFIG_AUDIO_OUTPUT_DOWN);
 	hidePushButton(PB_CONFIG_AUDIO_OUTPUT_UP);
@@ -1605,6 +1620,22 @@ void rbConfigMiscellaneous(void)
 
 	hideConfigScreen();
 	showConfigScreen();
+}
+
+void rbConfigPlayback(void)
+{
+	checkRadioButton(RB_CONFIG_PLAYBACK);
+	editor.currConfigScreen = CONFIG_SCREEN_PLAYBACK;
+
+	hideConfigScreen();
+	showConfigScreen();
+}
+
+void cbConfigExtendedArpeggio(void)
+{
+	lockAudio();
+	config.specialFlags2 ^= EXTENDED_ARPEGGIO;
+	unlockAudio();
 }
 
 #ifdef HAS_MIDI

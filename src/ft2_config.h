@@ -13,6 +13,7 @@ enum
 	CONFIG_SCREEN_AUDIO,
 	CONFIG_SCREEN_LAYOUT,
 	CONFIG_SCREEN_MISCELLANEOUS,
+	CONFIG_SCREEN_PLAYBACK,
 #ifdef HAS_MIDI
 	CONFIG_SCREEN_MIDI_INPUT,
 #endif
@@ -74,6 +75,7 @@ enum
 	STRETCH_IMAGE = 4,
 	USE_OS_MOUSE_POINTER = 8,
 	PRECISE_BPM = 16,
+	EXTENDED_ARPEGGIO = 32,
 
 	// windowFlags
 	WINSIZE_AUTO = 1,
@@ -196,6 +198,8 @@ void configMIDISensUp(void);
 void rbConfigAudio(void);
 void rbConfigLayout(void);
 void rbConfigMiscellaneous(void);
+void rbConfigPlayback(void);
+void cbConfigExtendedArpeggio(void);
 #ifdef HAS_MIDI
 void rbConfigMidiInput(void);
 #endif

@@ -51,6 +51,8 @@ To download the library recursively from [mod.crh.ovh/mods/](https://mod.crh.ovh
 
 Press Ctrl+O or Ctrl+D (Cmd+O or Cmd+D on macOS) to choose a local file; the in-app **Disk Op.** button opens the `mods/` library.
 
+**Config > Playback > Extended arpeggio** fixes the original FT2 high-note limit for effect `0xy`. It is enabled by default in the browser; disable it for original FT2 playback. Native builds retain FT2 compatibility by default and save this option with their configuration.
+
 The GitHub Actions workflow builds and deploys the site to [GitHub Pages](https://dpasternok.github.io/ft2-clone-web/) on pushes to `master` or when manually triggered. Configure the repository's Pages deployment source to **GitHub Actions**. The browser build has no MIDI support, and its virtual files and saved configuration do not persist after reloading the page.
 
 ---

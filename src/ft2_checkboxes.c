@@ -90,6 +90,7 @@ checkBox_t checkBoxes[NUM_CHECKBOXES] =
 	{   3,  91,  77, 12, cbToggleAutoSaveConfig },
 	{ 389, 158, 121, 12, cbMorePreciseBPM },
 	{ 522, 158, 106, 12, cbConfigVolRamp },
+	{ 114,  16, 160, 12, cbConfigExtendedArpeggio },
 	{ 113,  14, 108, 12, cbConfigPattStretch },
 	{ 113,  27, 117, 12, cbConfigHexCount },
 	{ 113,  40,  81, 12, cbConfigAccidential },
