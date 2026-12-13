@@ -25,7 +25,7 @@ static inline SDL_Thread *ft2RunThreadInline(SDL_ThreadFunction fn, const char *
 #endif
 #include "ft2_replayer.h"
 
-#define PROG_VER_STR "2.30"
+#define PROG_VER_STR "2.31"
 
 // do NOT change these! It will only mess things up...
 
