@@ -156,7 +156,7 @@
 	QUADRATIC_SPLINE_INTERPOLATION(smpPtr, positionFrac, 16) \
 	MIX_SAMPLE
 
-#define RENDER_8BIT_SMP_QINTRP_TAP_FIX  \
+#define RENDER_8BIT_SMP_QINTRP_TAP_FIX \
 	smpTapPtr = (smpPtr <= leftEdgePtr) ? (int8_t *)&v->leftEdgeTaps8[(int32_t)(smpPtr-loopStartPtr)] : (int8_t *)smpPtr; \
 	QUADRATIC_SPLINE_INTERPOLATION(smpTapPtr, positionFrac, 8) \
 	MIX_SAMPLE
@@ -193,7 +193,7 @@
 	CUBIC_SPLINE_INTERPOLATION(smpPtr, positionFrac, 16) \
 	MIX_SAMPLE
 
-#define RENDER_8BIT_SMP_CINTRP_TAP_FIX  \
+#define RENDER_8BIT_SMP_CINTRP_TAP_FIX \
 	smpTapPtr = (smpPtr <= leftEdgePtr) ? (int8_t *)&v->leftEdgeTaps8[(int32_t)(smpPtr-loopStartPtr)] : (int8_t *)smpPtr; \
 	CUBIC_SPLINE_INTERPOLATION(smpTapPtr, positionFrac, 8) \
 	MIX_SAMPLE
@@ -211,6 +211,10 @@
 **  Uses linear interpolation between the phases in the kernels to achieve
 **  very good precision at a low pre-computed phase count (256).
 */
+
+#define SINC_PHASE_SHIFT (MIXER_FRAC_BITS-SINC_OVERSAMPLING_BITS)
+#define SINC_PHASE_SCALE (1L << SINC_PHASE_SHIFT)
+#define SINC_PHASE_MASK (SINC_PHASE_SCALE-1)
 
 #define WSINC_INTRP(NUM_TAPS, NUM_TAPS_BITS, s, f, smpBits) \
 { \
@@ -244,7 +248,7 @@
 	WSINC8_INTERPOLATION(smpPtr, positionFrac, 16) \
 	MIX_SAMPLE
 
-#define RENDER_8BIT_SMP_S8INTRP_TAP_FIX  \
+#define RENDER_8BIT_SMP_S8INTRP_TAP_FIX \
 	smpTapPtr = (smpPtr <= leftEdgePtr) ? (int8_t *)&v->leftEdgeTaps8[(int32_t)(smpPtr-loopStartPtr)] : (int8_t *)smpPtr; \
 	WSINC8_INTERPOLATION(smpTapPtr, positionFrac, 8) \
 	MIX_SAMPLE
@@ -262,7 +266,7 @@
 	WSINC16_INTERPOLATION(smpPtr, positionFrac, 16) \
 	MIX_SAMPLE
 
-#define RENDER_8BIT_SMP_S16INTRP_TAP_FIX  \
+#define RENDER_8BIT_SMP_S16INTRP_TAP_FIX \
 	smpTapPtr = (smpPtr <= leftEdgePtr) ? (int8_t *)&v->leftEdgeTaps8[(int32_t)(smpPtr-loopStartPtr)] : (int8_t *)smpPtr; \
 	WSINC16_INTERPOLATION(smpTapPtr, positionFrac, 8) \
 	MIX_SAMPLE
@@ -312,7 +316,7 @@
 		fVolumeLDelta = fVolumeRDelta = 0.0f; \
 		if (v->isFadeOutVoice) \
 		{ \
-			v->active = false; \
+			v->active = false; /* fade out done, cut voice */ \
 			return; \
 		} \
 	} \

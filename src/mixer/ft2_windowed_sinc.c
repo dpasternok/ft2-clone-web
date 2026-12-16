@@ -19,6 +19,15 @@ typedef struct
 	double kaiserBeta, sincCutoff;
 } sincKernel_t;
 
+/* Designing a low-tap sinc resampling filter with a fixed tap number is never
+** going to have a good outcome for high resampling ratios (like seen in a tracker).
+** These numbers come from experimentation, and there just aren't any perfect values
+** to use here. It's all just personal tweaking, as the low number of taps makes the
+** filter poor for downsampling (pitches above audio output rate) anyway.
+*/
+
+#define SINC_KERNELS 4
+
 // what sinc kernel to use based on resampling ratio
 #define KERNEL1_RATIO_LIMIT 1.1875 /*      if ratio <= x, kernel[0] */
 #define KERNEL2_RATIO_LIMIT 1.5000 /* else if ratio <= x, kernel[1] */
@@ -35,11 +44,6 @@ static sincKernel_t sincKernelConfig[SINC_KERNELS] =
 
 static float *fSinc8[SINC_KERNELS], *fSinc16[SINC_KERNELS];
 
-/* Polyphase sinc LUT generator w/ Kaiser-Bessel window.
-**
-** - The 'sincCutoff' parameter ranges from 0.0 to 1.0, where 1.0 is no cutoff.
-** - The 'numTaps' parameter *must* be an even number.
-*/
 static bool calcPolyphaseSincLUT(float *fOut, int32_t numTaps, int32_t numPhases, double kaiserBeta, double sincCutoff);
 
 bool setupWindowedSincTables(void)
@@ -132,6 +136,9 @@ static inline double sinc(double x, double cutoff)
 
 static bool calcPolyphaseSincLUT(float *fOut, int32_t numTaps, int32_t numPhases, double kaiserBeta, double sincCutoff)
 {
+	if (numTaps & 1) // only accept an even number of taps (required)
+		return false;
+
 	double *tapBuffer = (double *)malloc(numTaps * sizeof (double));
 	if (tapBuffer == NULL)
 		return false;
